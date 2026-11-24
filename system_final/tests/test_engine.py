@@ -288,6 +288,34 @@ def test_revising_an_old_rule_does_not_make_it_newer():
     assert v == 2, "lex posterior uses the first recording date t_c^0, not the revision date"
 
 
+def test_retroactive_amendment_that_does_not_close_the_newer_version_is_a_conflict():
+    """A later norm (recorded 2021-05) reaching back (valid from 2021-01) over a version that starts later (2021-03)
+    and was recorded earlier: lex posterior by start of validity would silently keep the older norm."""
+    kb = base(rule("REG.MARCH", "x", "1", vf="2021-03-01", rec="2021-03-01"))
+    kb = apply_delta(kb, delta("RETRO", issued="2021-05-01",
+                               add=[rule("REG.RETRO", "x", "2", vf="2021-01-01", rec="2021-05-01")]))
+    r, _ = x_of(kb, months=(1, 2, 3, 4))
+    assert r.periods[1]["x"] == 2 and r.periods[2]["x"] == 2
+    assert any("lex posterior is ambiguous" in e for e in r.errors)
+    r, _ = x_of(kb, months=(3,), omega=date(2021, 4, 30))
+    assert r.periods[3]["x"] == 1 and r.errors == [], "before the amendment was known the March rule applies"
+    kb = apply_delta(kb, delta("REVOKE", issued="2021-05-01",
+                               remove=[{"id": "REG.MARCH", "recorded_on": "2021-05-01", "source": SRC}]))
+    r, _ = x_of(kb, months=(3, 4))
+    assert r.errors == [] and r.periods[3]["x"] == 2, "revoking the overridden version resolves the conflict"
+
+
+def test_company_layer_is_bitemporal():
+    """A company policy recorded on 2021-05-01 with validity from January is not known to a payroll run on
+    2021-01-25: the earlier payroll stays reproducible, as for a retroactive regulation."""
+    kb = base(rule("REG.D", "x", "1", modality="default"))
+    kb = apply_delta(kb, delta("POLICY", issued="2021-05-01",
+                               add=[rule("PRS.C", "x", "3", layer="company", modality="default", policy="PX",
+                                         vf="2021-01-01", rec="2021-05-01")]))
+    assert x_of(kb, policy="PX", omega=date(2021, 1, 25))[1] == 1
+    assert x_of(kb, policy="PX", omega=date(2021, 5, 1))[1] == 3
+
+
 # ---------------------------------------------------------------------- no unique winner
 def test_unresolved_conflict_and_redundant_rules():
     kb = base(rule("REG.A", "x", "1"), rule("REG.B", "x", "2"))

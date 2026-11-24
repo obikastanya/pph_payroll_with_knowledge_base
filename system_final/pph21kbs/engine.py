@@ -42,6 +42,28 @@ class UnresolvedConflict(EngineError):
     kind = "UnresolvedConflict"
 
 
+def _content(r):
+    """What a version says, without its identity or dates: two versions with the same content cannot conflict."""
+    return repr((getattr(r, "value", None), getattr(r, "rows", None), getattr(r, "expression", None),
+                 getattr(r, "condition", None)))
+
+
+def _check_posterior(winners, losers, key, known):
+    """Lex posterior picks the version with the latest start of validity. It is only sound when that version was
+    also enacted last (first recording date, as for the tie-break). A loser first recorded after every winner that
+    starts earlier is a later norm reaching back over a newer start of validity (a retroactive amendment that did
+    not close the version it overrides); the engine then reports the conflict instead of choosing silently."""
+    if not winners or not losers:
+        return
+    w_start = min(w.valid_from or date.min for w in winners)
+    w_known = max(known(w) for w in winners)
+    late = [r for r in losers if known(r) > w_known and (r.valid_from or date.min) < w_start]
+    if late:
+        raise UnresolvedConflict(
+            f"lex posterior is ambiguous: {', '.join(sorted(r.id for r in late))} was recorded after "
+            f"{', '.join(sorted(w.id for w in winners))} but starts earlier", fact=key[0], month=key[1])
+
+
 class CircularDefinition(EngineError):
     kind = "CircularDefinition"
 
@@ -327,6 +349,8 @@ class Evaluator:
                 return (r.valid_from or date.min, self.view.first_recorded.get(r.id) or r.recorded_on)
             best = max(posterior(r) for r in remaining)
             nxt = [r for r in remaining if posterior(r) == best]
+            _check_posterior(nxt, [r for r in remaining if r not in nxt and _content(r) not in {_content(x) for x in nxt}], key,
+                             lambda r: self.view.first_recorded.get(r.id) or r.recorded_on)
             losers += [(r.id, "lex posterior") for r in remaining if r not in nxt]
             remaining = nxt
         if len(remaining) > 1:
@@ -527,8 +551,12 @@ class Evaluator:
         valid = [r for r in records if self._valid(r, ctx if ctx is not None else -1, d)]
         if not valid:
             return None
-        return max(valid, key=lambda r: (r.valid_from or date.min, self.view.first_recorded.get(r.id) or r.recorded_on,
+        best = max(valid, key=lambda r: (r.valid_from or date.min, self.view.first_recorded.get(r.id) or r.recorded_on,
                                          r.seq))
+        _check_posterior([best], [r for r in valid if r is not best and _content(r) != _content(best)],
+                         (records[0].name if records else what, ctx),
+                         lambda r: self.view.first_recorded.get(r.id) or r.recorded_on)
+        return best
 
     def _param(self, name, d, ctx):
         rec = self._pick(self.view.params.get(name, ()), "parameter", d, ctx)

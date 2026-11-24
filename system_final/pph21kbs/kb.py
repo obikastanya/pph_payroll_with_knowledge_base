@@ -333,20 +333,16 @@ class KnowledgeBase:
 class View:
     """Effective records at knowledge date omega, indexed by what the engine asks for.
 
-    omega filters the regulation layer only. Company-layer records belong to a policy that the case states, so the
-    latest record of each company element is used whatever omega is."""
+    omega filters both layers: a question asked on omega sees only the records, regulation or company, recorded on
+    or before omega. A company policy amended retroactively therefore leaves the payroll computed before the
+    amendment reproducible, as a retroactive regulation does."""
 
     def __init__(self, kb, omega):
         self.kb = kb
         self.omega = omega
-        # every record of a policy update (one that contains company rules) belongs to the company layer, including
-        # the facts and parameters the policy defines for its own rules
-        policy_updates = {r.update_id for r in kb.records if getattr(r, "layer", None) == "company"}
         latest = {}
         for r in kb.records:
-            company = (getattr(r, "layer", None) == "company" or r.id.startswith("PRS.")
-                       or r.update_id in policy_updates)
-            if company or r.recorded_on <= omega:
+            if self._visible(r, kb):
                 prev = latest.get(r.id)
                 if prev is None or r.key > prev.key:
                     latest[r.id] = r
@@ -373,6 +369,10 @@ class View:
             elif isinstance(r, FactDef):
                 self.facts[r.id] = r
         self._override_closure = {}
+
+    def _visible(self, r, kb):
+        """Whether a record is known on the knowledge date of this view."""
+        return r.recorded_on <= self.omega
 
     def overrides_closure(self, rule_id):
         """Transitive closure of the overrides relation from one rule (lex specialis)."""

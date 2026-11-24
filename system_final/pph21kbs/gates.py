@@ -754,7 +754,10 @@ def date_anchors(quotes_norm, issued):
         for m in re.finditer(r"\b(\d{1,2}) (" + "|".join(MONTHS) + r") ([0-9olit]{4})\b", q):
             y = _year(m.group(3))
             if y:
-                d = date(y, MONTHS[m.group(2)], int(m.group(1)))
+                try:
+                    d = date(y, MONTHS[m.group(2)], int(m.group(1)))
+                except ValueError:  # an impossible date such as an OCR misreading supports nothing
+                    continue
                 vf.add(d)
                 vu.add(d)
                 vu.add(d - timedelta(days=1))

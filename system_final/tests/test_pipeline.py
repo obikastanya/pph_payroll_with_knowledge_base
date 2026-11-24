@@ -293,3 +293,9 @@ def test_python_detector_equals_the_sparql_queries():
         sparql, facts = pipeline.detect_sparql(kb, uid, ["PX", "PY", "PZ"], TOY_OMEGA)
         assert pipeline.affected_facts(kb, uid, TOY_OMEGA) == facts
         assert pipeline.detect(kb, uid, ["PX", "PY", "PZ"], TOY_OMEGA) == sparql
+
+
+def test_impossible_date_in_a_quote_supports_no_date():
+    vf, vu = gates.date_anchors(["berlaku mulai tanggal 31 juni 2025 dan 1 juli 2025"], date(2025, 7, 1))
+    assert date(2025, 7, 1) in vf
+    assert all(d.month != 6 or d.day != 31 for d in vf | vu)

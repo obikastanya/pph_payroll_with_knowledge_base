@@ -25,7 +25,7 @@ from .replay import Recorded
 
 OUT = WORK / "repeat"
 PLAN = OUT / "PLAN.md"
-STAGE_LIMIT_USD = 22.0
+STAGE_LIMIT_USD = 14.0
 REAL = ["SANSAN", "CENTEX", "TAEKWANG", "AVCO", "WIKA"]
 E06_CHAINS = ["TAEKWANG", "AVCO"]
 

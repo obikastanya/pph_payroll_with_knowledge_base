@@ -44,10 +44,10 @@
 \node[bdet, minimum width=4cm] at ($(kb.center)+(-2.3,-0.1)$) {Regulation layer};
 \node[bdet, minimum width=4cm] at ($(kb.center)+(2.3,-0.1)$) {Company-policy layer};
 \node[font=\scriptsize, anchor=south west] at (kb.north west) {Knowledge graph (RDF, SHACL): validity and
-  knowledge dates per element};
+  recording dates per element};
 \draw[ar] (rev.south) |- node[pos=0.3, right, font=\scriptsize]{approve} (kb.east);
 \node[bsrc, below=27mm of doc, minimum width=2.7cm] (emp) {Employee data,\\one tax year};
-\node[bdet, right=of emp, minimum width=2.7cm] (sel) {Select rules valid in $t$: regulation\\known on $\omega$, current policies};
+\node[bdet, right=of emp, minimum width=2.7cm] (sel) {Select rules valid in $t$\\and recorded by $\omega$};
 \node[bdet, right=of sel, minimum width=2.7cm] (calc) {Exact evaluation,\\final-period recalculation};
 \node[bsrc, right=of calc, minimum width=2.7cm] (out) {PPh 21 per period,\\trace to provisions};
 \draw[ar] (emp)--(sel); \draw[ar] (sel)--(calc); \draw[ar] (calc)--(out);
@@ -82,7 +82,7 @@
 \node[bai, right=12mm of tab, minimum width=2.5cm] (rel) {LLM call 1:\\relevance and quotes};
 \node[bai, below=of rel, minimum width=2.5cm] (dr) {LLM call 2:\\three independent drafts};
 \node[bdet, right=of dr, minimum width=1.9cm] (conv) {Converter\\to records};
-\foreach \g/\n [count=\i] in {G1/form: schema and SHACL,G6/inputs in the payroll data,G2/quotes: text and numbers,
+\foreach \g/\n [count=\i] in {G1/schema{,} application{,} SHACL,G6/inputs in the payroll data,G2/quotes: text and numbers,
   G3/expressions and references,G4/regression on $S^G$,G5/effect of each element}{
   \node[bdet, minimum width=3.3cm, minimum height=0.52cm] (g\i) at ($(conv.east)+(3.0,1.95-\i*0.62)$) {\g\ \n};}
 \node[draw=cdet, dashed, rounded corners, inner sep=2pt, fit=(g1)(g6)] (gates) {};

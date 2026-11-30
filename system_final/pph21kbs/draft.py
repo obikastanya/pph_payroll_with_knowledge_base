@@ -518,7 +518,7 @@ class Client:
         self.ledger = ledger
 
     def complete(self, *, system, prefix, user, schema, schema_name, effort, step, document="", event="",
-                 draft_no=None, call_id=None, max_tokens=32000):
+                 draft_no=None, call_id=None, max_tokens=None):
         """system: text; prefix: text blocks shared by the drafts of one document (cached); user: the final block;
         draft_no: which draft of the document this call writes. Returns (Reply, parsed JSON or None, log entry)."""
         self.ledger.check(self.provider)
@@ -566,6 +566,10 @@ class Client:
         raise NotImplementedError
 
 
+ANTHROPIC_MAX_TOKENS = 128000          # the Messages API needs a limit: the output maximum of current Claude models
+                                       # (Sonnet 5.5, Opus 5.5); calls stream, so a large limit does not time out
+
+
 class AnthropicClient(Client):
     """Claude with structured output (JSON schema), reasoning effort, and prompt caching of the shared prefix. The
     relevance call has a prefix of its own, so it is not cached (a cache write costs 1.25 x input)."""
@@ -589,7 +593,7 @@ class AnthropicClient(Client):
         sys_block = {"type": "text", "text": system}
         if cache:
             sys_block["cache_control"] = {"type": "ephemeral"}
-        return {"model": self.model, "max_tokens": max_tokens, "system": [sys_block],
+        return {"model": self.model, "max_tokens": max_tokens or ANTHROPIC_MAX_TOKENS, "system": [sys_block],
                 "messages": [{"role": "user", "content": blocks}],
                 "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": schema}}}
 
@@ -629,10 +633,13 @@ class OpenAIClient(Client):
     def request(self, system, prefix, user, schema, schema_name, effort, max_tokens, cache=True):
         """The Responses API parameters of one call (also the body of a batch request)."""
         content = [{"type": "input_text", "text": t} for t in prefix] + [{"type": "input_text", "text": user}]
-        return {"model": self.model, "instructions": system, "input": [{"role": "user", "content": content}],
-                "reasoning": {"effort": effort}, "max_output_tokens": max_tokens,
+        body = {"model": self.model, "instructions": system, "input": [{"role": "user", "content": content}],
+                "reasoning": {"effort": effort},
                 "text": {"format": {"type": "json_schema", "name": schema_name, "schema": strict_schema(schema),
                                     "strict": True}}}
+        if max_tokens:                 # no limit given: the model's own maximum applies
+            body["max_output_tokens"] = max_tokens
+        return body
 
     def _call(self, system, prefix, user, schema, schema_name, effort, max_tokens, cache=True):
         resp = self.api.responses.create(**self.request(system, prefix, user, schema, schema_name, effort,

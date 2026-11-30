@@ -8,7 +8,7 @@ from collections import Counter
 from v2.harness import analysis as A, chain, score
 
 REAL = ["SANSAN", "CENTEX", "TAEKWANG", "AVCO", "WIKA"]
-CHECKED = {"SANSAN": {"E06"}, "CENTEX": {"E11"}, "TAEKWANG": {"E06", "E11"}, "AVCO": {"PKB-AVCO-2024"}, "WIKA": set()}
+CHECKED = {"SANSAN": {"E06"}, "CENTEX": {"E11"}, "TAEKWANG": {"E06", "E11"}, "AVCO": set(), "WIKA": set()}
 
 
 def attribute(c, base, code, wrong):

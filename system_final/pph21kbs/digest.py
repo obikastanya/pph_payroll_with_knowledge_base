@@ -124,7 +124,7 @@ def _request(doc_id, title, batch, call_id):
     user = f"DOCUMENT: {title or doc_id}\n\n" + "\n\n".join(
         f"<<{u['key']}>> {u['label']}\n{u['text'].strip()}" for u in batch)
     return dict(system=SYSTEM, prefix=[], user=user, schema=SCHEMA, schema_name="digest", effort="low",
-                step="digest", document=doc_id, call_id=call_id, max_tokens=32000)
+                step="digest", document=doc_id, call_id=call_id)
 
 
 def build(doc_id, client, title="", call_prefix=""):

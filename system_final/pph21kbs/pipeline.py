@@ -257,7 +257,7 @@ class Config:
     use_stored_map: bool = False       # read a document through its stored map (digest.py)
     digest_budget: int = DIGEST_BUDGET # a mapped selection above this is sent whole and reported as over budget
     fallback: str = "lexical"          # without a usable map: "lexical" selection within budget_tokens, or "full" text
-    max_tokens: int = 32000            # per draft or repair call
+    max_tokens: int | None = None      # per draft or repair call; None: the model's own maximum
     policy_omega: date = field(default_factory=date.today)    # knowledge date a company policy is checked against
 
 

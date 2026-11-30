@@ -11,7 +11,6 @@ them); what changes is the engine that scores them. The analyses added in revisi
     late       late upload of the five retroactive regulations (as in the paper)
     latecomp   late upload of company policies: the 30 prospective policy units and the 2024 agreement of
                Company B, with the corrected engine and with the engine before correction
-    g7         the completeness gate replayed on the recorded drafts with the corrected engine
     monthly    monthly accuracy for the timeline figure
 
 Writes v2/work/analysis_rev/<name>.json.
@@ -372,15 +371,22 @@ def h1(cl, slips, boots=10_000, seed=20261116):
             "ci95": (bs[int(0.025 * boots)], bs[int(0.975 * boots) - 1])}
 
 
-def chains(workers):
-    chains_all(workers)
+def chains(workers, only=None):
+    chains_all(workers, only=only)
 
 
-def chains_all(workers, src=None, label="chains"):
+def chains_all(workers, src=None, label="chains", only=None):
+    """only: recompute these chains and reuse the stored payslip rows of the others."""
     src = src or MEASURED / "chains"
     logs = _chain_logs(src)
-    items = [(cid, cond, src, 0, chain.HR_DAYS) for cid in logs for cond in ("base", "none", "careful", "code")]
     results = {}
+    if only:
+        for key, rows in load(f"{label}_rows").items():
+            cid, cond = key.split("|")
+            if cid not in only:
+                results[(cid, cond)] = rows
+    items = [(cid, cond, src, 0, chain.HR_DAYS) for cid in logs for cond in ("base", "none", "careful", "code")
+             if not only or cid in only]
     for r in _pmap(_cond_task, items, workers):
         results[(r["chain"], r["condition"])] = r["rows"]
         print(label, r["chain"], r["condition"], r["seconds"], "s", flush=True)
@@ -562,17 +568,6 @@ def latecomp(workers):
     print(json.dumps(summ, indent=1))
 
 
-# ============================================================================================ completeness gate
-def g7(workers):
-    from . import posthoc_gate as pg
-    pg.OUT = OUT / "posthoc_g7"
-    analysis.scores = rescored
-    iso = pg.isolated()
-    pg.save("isolated", iso)
-    pg.save("chain_changes", pg.chain_logs())
-    chains_all(workers, src=pg.OUT / "chains", label="chains_g7")
-
-
 # ============================================================================================ workload
 def workload_split(label="chains", src=None):
     """Decision on every document of the five real chains: correct or silently wrong proposal, proposal for a
@@ -603,17 +598,14 @@ def workload_split(label="chains", src=None):
 # ============================================================================================ monthly
 def monthly():
     workload_split("chains")
-    workload_split("chains_g7", OUT / "posthoc_g7" / "chains")
     out = {}
-    for label in ("chains", "chains_g7"):
+    for label in ("chains",):
         rows = load(f"{label}_rows")
         for key, acc in rows.items():
             cid, cond = key.split("|")
             if cid not in REAL or cond not in ("base", "code"):
                 continue
-            name = {"base": "reviewer_g7" if label == "chains_g7" else "reviewer", "code": "code"}[cond]
-            if label == "chains_g7" and cond == "code":
-                continue
+            name = {"base": "reviewer", "code": "code"}[cond]
             months = defaultdict(lambda: [0, 0])
             for rs in acc.values():
                 for r in rs:
@@ -626,13 +618,16 @@ def monthly():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("isolated", "report", "ablation", "chains", "lag", "late", "latecomp", "g7",
+    ap.add_argument("what", choices=("isolated", "report", "ablation", "chains", "lag", "late", "latecomp",
                                      "monthly"))
     ap.add_argument("--workers", type=int, default=18)
+    ap.add_argument("--only", nargs="*", help="chains: recompute only these chains")
     a = ap.parse_args()
     t = time.time()
     if a.what in ("report", "monthly"):
         globals()[a.what]()
+    elif a.what == "chains":
+        chains(a.workers, a.only)
     else:
         globals()[a.what](a.workers)
     print("done in", round(time.time() - t), "s")

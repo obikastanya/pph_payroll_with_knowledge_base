@@ -20,7 +20,6 @@ from pph21kbs import draft  # noqa: E402
 from . import WORK, chain, dry_chain, rescore
 from .isolated import run as run_isolated
 from .measure import DRAFTER, MEASURED, Background, config_measured
-from .repeat import pkb_unit
 from .replay import Recorded
 
 MAX_TOKENS = 128_000
@@ -29,6 +28,12 @@ PLAN = WORK.parent / "RERUN_COMPANY_D.md"
 OUT = MEASURED / "rerun-d"
 CHAIN_ID = "AVCO"
 ORIGINAL_CHAIN_STEPS = 25
+
+
+def pkb_unit():
+    from . import instances, units
+    inst = next(i for i in instances.REAL if i.id == CHAIN_ID)
+    return next(u for u in units.company_units([inst]) if u.event.id == "PKB-AVCO-2024")
 
 
 def plan_sha():
@@ -182,12 +187,12 @@ def summary(root=OUT, ledger_path=None):
 def analyze(root=OUT):
     """H1 over the 48 planned pairs with the rerun chain of Company D in place of the measured one (the other four
     chains as measured), for the frozen view and the corrected engine, and the wrong events of the rerun chain."""
-    from . import analysis, two_runs
+    from . import analysis, h1
     src = MEASURED / "chains"
-    logs = {cid: chain.load(src, next(x for x in chain.chains() if x.id == cid)) for cid in two_runs.REAL}
+    logs = {cid: chain.load(src, next(x for x in chain.chains() if x.id == cid)) for cid in h1.REAL}
     logs[CHAIN_ID] = chain.load(root / "chains", the_chain())
-    res = {"frozen": two_runs.h1(logs, True), "corrected": two_runs.h1(logs, False)}
-    rescore.kbmod.View._visible = two_runs._CORRECTED_VIEW
+    res = {"frozen": h1.h1(logs, True), "corrected": h1.h1(logs, False)}
+    rescore.kbmod.View._visible = h1._CORRECTED_VIEW
     c = the_chain()
     res["wrong_events_corrected"] = analysis.in_chain_errors(c, logs[CHAIN_ID], analysis.panels_of(c))
     (root / "analysis.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")

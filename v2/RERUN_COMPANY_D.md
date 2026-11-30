@@ -35,6 +35,20 @@ The results are used whatever they are, including a silent error or an abstentio
 the ten repeated runs, and this rerun are all reported, and the departure is listed in the table of departures with
 its reason. The paper is not updated until the authors have seen the results.
 
+## Interruption and resume (30 November 2026)
+
+The run started at 16:04. At 16:48 four calls failed with a network connection error (drafts 2 and 3 of
+PKB-AVCO-2024 in the chain, and the repairs of drafts 2 and 3 of the isolated unit). The laptop then lost power at
+about 19:33, when the chain had finished 22 of its 25 steps and USD 5.52 had been spent. The state at that moment is
+kept unchanged in v2/work/measured/rerun-d-interrupted-20261130 (logs, results, isolated score, and the ledger).
+At that moment the chain had abstained on the agreement at step 0 (draft 1 complete at 43,389 output tokens but
+failing G6 after repair, drafts 2 and 3 lost to the connection error), and the isolated unit had abstained (three
+complete drafts, the longest 47,485 output tokens, none cut off, all failing a gate).
+
+The run was resumed at 20:26 in the same way as the measured runs after network failures: every logged model answer
+is replayed unchanged, and every call without a logged answer, including the four calls lost to the connection error,
+is sent again. Both outcomes, before and after the resume, are reported.
+
 ## Recorded numbers
 
 Every call is in v2/work/measured/calls/rerun-d/calls.jsonl. The script writes v2/work/measured/rerun-d/summary.json

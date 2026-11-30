@@ -52,3 +52,13 @@ Measured result for comparison: -0.109 [-0.168, -0.061] frozen, -0.104 [-0.163, 
 With the raised limit no draft was cut off. All 12 complete drafts of the three labor agreements failed a gate, mostly
 G6 (inputs absent from the payroll data) and G2 (dates without a supporting quote), so the system abstained on all
 three. Only the result of Company D changes, from an approved incomplete agreement to an abstention.
+
+## Company A, chain step 0 (PKB-SANSAN-2021), rerun 1 Dec 2026 (plan: RERUN_CHAIN_A.md)
+
+- The measured step had a repair answer cut off at the 32,000-token limit. Rerun with run id m-rerun-a and a limit of
+  128,000 output tokens: 7 calls, none cut off, longest 30,676 output tokens, cost USD 1.9455.
+- Result: abstention, as measured (final gate failures G1, G1, G6). The engineer writes the agreement, the knowledge
+  base after step 0 is the same, and the rest of the chain of Company A stays as measured.
+- Applied: the result file and the step-0 cost (1.7165 -> 1.9455) replaced in v2/work/measured/chains; old files in
+  v2_archive/work/replaced_by_latest_runs/chains. Chain cost of Company A 8.80, five real chains 33.07, all measured
+  runs 90.52. Payslip accuracy and H1 unchanged.

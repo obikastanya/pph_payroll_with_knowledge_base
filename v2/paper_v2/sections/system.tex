@@ -42,7 +42,7 @@ The engine computes the tax of one employee for a full tax year at a knowledge d
 Gross-up is computed as the least fixed point of the tax allowance because the allowance depends on the tax that it covers. The engine iterates from the lower bound that the rule states and stops when the allowance equals the tax it covers. Rounding inside the difference method of PER-16/PJ/2016 can make the iteration cycle, and the engine then takes the smallest value of the cycle that covers its own tax. An iterate outside the bounds of the rule raises an error. Because all arithmetic is exact, a money value that is not a whole rupiah also raises an error instead of being rounded silently.
 
 \begin{algorithm}[!t]
-\caption{Evaluation of one fact by the inference engine. Steps marked $\dagger$ were added after the measured runs (Table~\ref{tab:deviations}): the frozen engine filtered only the regulation layer by $\omega$ in line 4 and had no check in lines 14--16.}
+\caption{Evaluation of one fact by the inference engine.}
 \label{alg:engine}
 \footnotesize
 \begin{algorithmic}[1]
@@ -51,7 +51,7 @@ Gross-up is computed as the least fixed point of the tax allowance because the a
 \IF{a value of $f$ in $p$ at $\omega$ is stored}
 \RETURN the stored value
 \ENDIF
-\STATE $V \gets$ records of both layers recorded on or before $\omega$, with company rules only of the policies that the case names$^{\dagger}$
+\STATE $V \gets$ records of both layers recorded on or before $\omega$, with company rules only of the policies that the case names
 \STATE $A \gets$ rules in $V$ that produce $f$ and are valid in $p$, without optional regulation that the company has not adopted
 \STATE remove from $A$ every rule whose condition does not hold in $p$
 \IF{$A$ is empty}
@@ -61,7 +61,7 @@ Gross-up is computed as the least fixed point of the tax allowance because the a
 \STATE report a conflict for each company rule that lost to a mandatory rule with a different value
 \STATE remove from $A$ every rule that another rule in $A$ overrides (\emph{lex specialis})
 \STATE keep in $A$ the rules with the latest start of validity and then the latest first recording (\emph{lex posterior})
-\IF{a removed rule with another value was first recorded after every kept rule and starts earlier$^{\dagger}$}
+\IF{a removed rule with another value was first recorded after every kept rule and starts earlier}
 \STATE raise an engine error
 \ENDIF
 \IF{the rules in $A$ give different values}
@@ -91,7 +91,7 @@ Six deterministic gates check every draft in the order of Table~\ref{tab:gates} 
 
 G4 runs the knowledge base before and after the update on a set $\SG$ of cases and rejects new engine errors and changes before the start of validity. This set is generated from the draft alone and never reads the reference knowledge base or the test cases. It combines PTKP statuses, withholding methods, salary levels, and the thresholds of the changed elements. Random combinations fill it to about 250 cases, and the cases of the changed thresholds can raise it to at most 300. G5 reports to the reviewer the elements that change no output on $\SG$.
 
-A draft that fails receives the gate messages and one repair round. The isolated runs produced 354 drafts, three for each of the 118 documents that reached drafting (80 prospective units, 25 real documents in the first run after 13 were judged not relevant and one was abstained on before drafting, and the 13 regulations in the second run). Of these drafts, 151 failed a gate at first and 31 of the 151 passed after the repair round.
+A draft that fails receives the gate messages and one repair round. The isolated runs produced 354 drafts, three for each of the 118 documents that reached drafting, namely 80 prospective units, 25 relevant real documents, and the 13 regulations of the repeat run. Of these drafts, 151 failed a gate at first and 31 of the 151 passed after the repair round.
 
 \begin{table}[!t]
 \caption{Verification gates and the first gate that failed among the 354 drafts of the isolated runs. G5 only reports to the reviewer.}

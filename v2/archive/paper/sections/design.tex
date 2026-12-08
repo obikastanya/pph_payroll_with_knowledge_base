@@ -1,0 +1,141 @@
+% ============================================================================
+\section{Evaluation Design}
+\label{sec:design}
+% ============================================================================
+The evaluation follows how the system is used: one company installs one system and uploads every document it receives in the order of issue. It measures whether the representation corrects past months while keeping the earlier payroll, how often a single drafted update is correct, silently wrong, or replaced by an abstention, and how many of a company's payslips stay correct while the system's own updates accumulate.
+
+\subsection{Data}
+\label{sec:data}
+The test regulations are the 13 events of 2023--2026 that changed PPh 21 for permanent employees, five of them retroactive (Tables~\ref{tab:events} and~\ref{tab:data}). Twenty distractors are real regulations of the same period that do not change this computation, such as rules on other taxes. They stand for documents that a staff member uploads by mistake. Each distractor was trimmed mechanically to its opening, the one article with the most PPh 21 terms, and its closing.
+
+This study refers to five real companies with public collective labor agreements from five sectors and four provinces as Companies A to E (Table~\ref{tab:data}). Each company starts at its installation date, which is the signing date of its agreement or 1 January 2023 for an agreement signed earlier. Company B replaces its 2021 agreement with a new one in March 2024. Ten fictional companies with synthetic policies cover combinations of business classification, workforce size, and work-accident risk group that the real companies do not.
+
+\begin{table*}[!t]
+\caption{The 13 test regulations of 2023--2026. The identifiers follow the order in which the events were collected and not their issue dates.}
+\label{tab:events}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}llLll@{}}
+\toprule
+Event & Document & Change & Issued & Valid from \\
+\midrule
+E01 & Social security agency (BPJS) letter B/77/022023 & pension wage cap 2023 & 2023-02-27 & 2023-03-01 \\
+E02 & PMK 66/2023 & tax on benefits in kind & 2023-06-27 & 2023-07-01 \\
+E03 & PP 58/2023 & TER withholding rates & 2023-12-27 & 2024-01-01 \\
+E04 & PMK 168/2023 & implementing rules for TER & 2023-12-29 & 2024-01-01 \\
+E05 & BPJS letter B/1387/022024 & pension wage cap 2024 & 2024-02-28 & 2024-03-01 \\
+E06 & PMK 10/2025 & DTP, labor-intensive industry & 2025-02-04 & 2025-01-01 \\
+E07 & PP 7/2025 & work-accident premium relief & 2025-02-07 & 2025-02-01 \\
+E08 & BPJS letter B/726/022025 & pension wage cap 2025 & 2025-02-27 & 2025-03-01 \\
+E09 & PP 36/2025 & extension of the premium relief & 2025-09-04 & 2025-08-01 \\
+E10 & PMK 72/2025 & DTP extended to tourism & 2025-10-28 & 2025-10-01 \\
+E11 & PMK 105/2025 & DTP for 2026 & 2025-12-31 & 2026-01-01 \\
+E12 & BPJS letter B/1226/022026 & pension wage cap 2026 & 2026-02-25 & 2026-03-01 \\
+E13 & PER-11/PJ/2025 & rounding to the nearest rupiah & 2025-05-22 & 2025-01-01 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table}[!t]
+\caption{Documents, companies, payslips, and reference rows of the evaluation.}
+\label{tab:data}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lLr@{}}
+\toprule
+Item & Content & Count \\
+\midrule
+Test regulations & PPh 21 changes of 2023--2026, five retroactive & 13 \\
+Distractors & real regulations that do not change PPh 21 & 20 \\
+Real companies & Company A (garment), B (textile), C (footwear), D (aviation services), and E (construction) & 5 \\
+Labor agreements & public agreements of the five companies & 6 \\
+Fictional companies & synthetic policies, two simulation chains & 10 \\
+Prospective units & unseen changes: 50 regulations, 30 company policies & 80 \\
+Chain steps & documents processed in the seven chains & 224 \\
+Payslips, real companies & employee-months of the synthetic panels of the five real companies & 26,328 \\
+Payslips, simulation & employee-months of the synthetic panels of the fictional companies & 66,374 \\
+Reference check & payslip rows checked by a tax practitioner & 262 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Thirteen real changes are too few for statistical tests of single updates, so a prospective set adds 80 test units. Each unit describes a change that has not happened but could, such as a new PTKP amount, a new TER table, a new DTP sector, a new pension wage cap, or a new gross-up policy. The units follow the format of their source document type (letterhead, considerations, articles, annex tables) and pass through PDF rendering and the same extraction pipeline as the real documents. Traps such as a cross-reference, an exception, a transitional provision, or a number found only in an annex appear at least once in every unit. The units were written with Claude Sonnet, the family of the second drafting model and not of the main one.
+
+A mechanical check confirmed for each unit that its reference update passes the gates, that every quote is found in the extracted text, and that it changes at least one payslip. The check discarded no unit.
+
+Each company has a panel of about 150 synthetic active employees per year in 2023--2026, including joiners and leavers. Their wages are drawn from the wage cells of Statistics Indonesia for the company's sector and province. Their pay components follow the company's labor agreement. Payslip accuracy therefore describes this synthetic panel under the real documents of the company and not the payroll that the company runs. Payslips are counted as employee-months scored in the chained mode. The test cases of the prospective units add employees at, just below, and just above every threshold that a unit touches so that every unit reaches at least one payslip.
+
+\subsection{Reference Knowledge Base}
+\label{sec:reference}
+Every test document has a reference update in a reference knowledge base from which the engine computes every reference payslip. The reference updates were drafted with the AI assistant named in the Acknowledgment and corrected by the authors against the quoted provisions. A tax practitioner then checked the reference calculations of the real documents row by row in a workbook organized by criterion. The workbook covers monthly withholding under TER (113 rows), the 2023 annualized method (39 rows), tax borne by the employer (59 rows), and final-period recomputations (20 rows). It also holds 21 examples from the clauses of the five labor agreements and 10 further employee-months. The practitioner confirmed all 262 rows without correction. The checked cases span the tax years 2023--2026 and include benefits in kind, the pension wage cap, DTP with its tourism extension, the work-accident premium relief, and the rounding rule. The reference updates of the 80 prospective units were drafted in the same way but checked only by the mechanical check of Section~\ref{sec:data}.
+
+The reference is therefore not independent of the system. The same assistant family wrote the system code, the reference, and the prospective units, and the same engine computes the reference payslips and the system's payslips. Errors that the reference shares with a drafted update count as correct, so this dependence favors the system. Payslip accuracy measures agreement with the reference under a shared engine rather than tax correctness.
+
+Before the measured runs, the engine and the reference knowledge base were also compared with two external sources. They matched 665 of 679 values in 26 worked examples published in the regulations. Every difference lay in a published example whose own arithmetic does not add up at that value. On 10 further examples that served to calibrate the reference, they matched 232 of 235 values. The three remaining differences concern the mapping of a pension contribution and the rounding of half a rupiah. The official PPh 21 calculator of the tax authority gave the same tax in 15 of 20 monthly cases and the same 90 values in 15 final-period cases. Each of the five monthly differences is Rp1 because the calculator drops fractions, whereas PER-11/PJ/2025 requires rounding to the nearest rupiah.
+
+\subsection{Evaluation Modes}
+\label{sec:modes}
+The evaluation has two main modes (Fig.~\ref{fig:protocol}). The isolated mode applies each document to the reference knowledge base as it stood just before the document and scores the drafted update on its own. The 13 real regulations were run twice in this mode. In the chained mode, each real company has its own independent chain that starts from the reference knowledge base on its installation date and receives the company's documents in the order of issue. Every update that the system makes stays in the knowledge base that the next document meets, so an error can carry forward. The ten fictional companies share two further chains as a simulation, in which each regulation is drafted once for five companies as a provider of the regulation layer would do.
+
+\begin{figure*}[!t]
+\centering
+\figReplayProtocol
+\caption{Isolated and chained evaluation modes. E denotes a regulation, D a distractor, $\K^\star$ the reference knowledge base, $\hat\Delta$ a drafted update, $\K'$ the scored result, and $\K^{\mathrm{sys}}$ the system's own knowledge base.}
+\label{fig:protocol}
+\end{figure*}
+
+A third mode tests late uploads. For each of the five retroactive events, the update drafted in the first isolated run is recorded one, two, and three months after the issue date when payrolls have already run. The recalculation report of the system is compared with that of the reference update recorded on the same day. The test also checks that the payroll as known before the upload is unchanged. The same test is applied to company policies, which none of the five retroactive events concerns. It uploads each of the 30 prospective policy units and the 2024 agreement of Company B one, two, and three months late. A policy that applies from its own date and is recorded months later acts on the payroll as a retroactive amendment does.
+
+\subsection{Reviewer Conditions and the Code-Based Update}
+\label{sec:conditions}
+No person reviewed the proposals during the evaluation. Three reviewer conditions simulate the HC software engineer, of which only the \emph{reviewer} condition was run live. As the plan specified, the other two apply the recorded proposals of that run to their own knowledge base. These two conditions are approximations because a later proposal may then meet a knowledge base other than the one for which it was drafted. The engineer in the \emph{reviewer} condition approves every proposal as it is and writes the reference update 26 days after issue whenever the system abstains, and every update that the engineer writes is assumed correct. Approving every proposal is the worst case for silent errors among reviewers who do not edit. The \emph{careful-reviewer} condition also rejects a proposal whose review payslips differ from those of the reference update and writes the update 26 days after issue instead. It uses the reference, which a real engineer does not have. This condition bounds what the review payslips can reveal but not accuracy, because rejecting a nearly correct proposal costs 26 days. The condition \emph{without reviewer} leaves the knowledge base unchanged after an abstention and approximates full automation.
+
+The comparator is a \emph{code-based update} in which a developer changes the calculator correctly and recalculates past months 26 days after each issue. This baseline is simulated by applying the reference update with that delay without running any calculator. The delay of 26 days is the time that the faster of two open-source PPh 21 calculators took to adopt TER after the issue of PP 58/2023~\cite{opnsynid2024ter}, whereas the other took 915 days~\cite{pajakin2026ter}. The code-based update is therefore a favorable stand-in for current practice because it is always correct and only late. The system is assumed to apply an approved update on the issue date, and the engineer shares the delay of the code because the same developer would write both. Both delays are assumptions, so Section~\ref{sec:res-explore} varies the approval delay from 0 to 14 days and the delay of code and engineer from 0 to 60 days in an analysis that the plan did not contain. An update recorded on a payroll date counts for that payroll.
+
+\subsection{Baselines for a Single Update}
+Three baselines use the same drafts as the system and differ only in how a draft is chosen. B2 takes the first draft in the random order that passes all gates, without consensus or abstention. B3 takes the first draft that passes the schema and quote checks before repair. B4 takes the behavioral majority of all drafts without gates, as in the closest work~\cite{goganikhiabani2025maintaining}. An upper bound counts a document as correct when any passing draft is correct. An ablation applies the gates again to the recorded drafts with one gate or the repair round left out. A draft that would then fail a different gate than in the measured run counts as failing because its repair would need a new model call. Leaving out a gate can also change the outcome through the consensus because a draft that the gate had rejected may then split the vote.
+
+\subsection{Metrics and Statistics}
+\label{sec:metrics}
+A single update is \emph{correct} when every output value, the conflict report, and the engine errors equal those of the reference update on every test case. The comparison is made on the day before the document was issued and on the day of issue. One value off by one rupiah makes the update a \emph{silent error}, and abstentions are reported separately. The silent-error rate (SER) is the share of documents with a silent error. The share of proposals with a silent error is the risk that a reviewer faces, the selective risk of a model that may abstain~\cite{geifman2017selective}.
+
+The test cases are the employee-years of the affected tax years in a fixed test space that is separate from $\SG$. This space holds between 296 and 2,055 employee-years for a real document and between 3 and 1,379 for a prospective unit (median 5), whose cases sit at the thresholds that the unit touches. Because these spaces are small, the recorded proposals were also scored on an enlarged space after the runs. Each regulation unit received the 684 general cases of 2026 and each policy unit the 2026 panel of its company, both moved to the years of the unit, which gave 150 to 1,679 cases per unit.
+
+Payslip accuracy is the share of employee-months whose payslip equals the reference payslip to the rupiah in every output of the engine, such as gross income, PPh 21 withheld, government-borne tax, and take-home pay. Each payslip is scored twice: as known on the payroll date of its month (the 25th) and as known at the end of the test window on 31 December 2026 after every retroactive rule has been applied. The first score measures what the employee was paid. The second measures whether the company ends with correct books. Both layers are read as known on the scoring date, so a labor agreement that the engineer writes 26 days after its signing is missing from the payslips paid in between. The size of a wrong payslip is the absolute difference in PPh 21 due, government-borne tax, and take-home pay.
+
+Each payslip that the reviewer condition and the code-based update score differently is assigned to one event. A payslip that only the system pays correctly belongs to the event whose code delay covers its payroll date. A payslip that only the system pays wrongly belongs to the latest wrongly updated event in force in that month. Under the pre-specified comparison rule, an update is wrong in a chain when its outputs differ from those of the reference update applied to the same chain. Each of the 26 silent errors (15 prospective, 2 real, and 9 chained) was also checked after the runs against the provision text with the AI assistant and classified as a fault of the system, an ambiguous provision, a fault of the reference, or a broken comparison. A root-cause attribution then counts as wrong only the updates that this check found faulty.
+
+Rates carry two-sided 95\% Clopper--Pearson intervals~\cite{clopper1934use}, except the one-sided upper bound of SER. The system is compared with B3 and B2 by the exact McNemar test~\cite{mcnemar1947note} and with B3 by a Newcombe interval for paired proportions~\cite{newcombe1998improved}. Agreement between drafting models and between the two runs of the real regulations uses Cohen's kappa~\cite{cohen1960coefficient} over the outcomes correct, abstention, and silent error.
+
+The plan specified a 95\% bootstrap interval for the difference in payslip accuracy between the system and the code-based update, with 10,000 resamples over the event--chain pairs of the real companies~\cite{field2007bootstrapping}. The plan named the 48 pairs of a test regulation and a company's chain. Adding the six labor agreements as pairs of their own after the runs gives 54 pairs, and both versions are reported. A pair holds the payslips assigned to its event, whereas payslips on which the two conditions agree belong to no pair but stay in the denominator. Errors carry forward within a chain, so these pairs are not fully independent. Because each company contributes one chain, the companies themselves are the independent units. The difference is also reported with a bootstrap over the five companies and with one company left out at a time.
+
+\subsection{Hypotheses and Procedure}
+Two hypotheses and their thresholds were fixed in an analysis plan in the public repository. The plan was first committed on 15 November 2026 and committed in its final form together with the frozen system (commit 482ef041211bf621e26dad1b903dba1795cef01d) on 16 November 2026, four minutes before the first measured model call. It was not deposited with a third-party registry, so its timing rests on the history of the repository. The thresholds express the tolerance of the authors and are not derived from an external standard.
+
+H1 has two parts. H1(a) states that payslip accuracy on the payroll date in the reviewer condition is not lower than that of the code-based update by more than 0.01, which requires the lower bound of the 95\% interval of the difference to lie above $-0.01$. H1(b) states that no error propagates systematically: no event may be correct in both isolated runs but wrong in at least two chains. H1 is reported as an estimate with its interval because a power simulation gave 0.64, below the planned 0.80. The simulation drew single-update outcomes from the final development runs (16 correct, 1 abstention, no silent error) under a Dirichlet distribution with a Jeffreys prior, which makes the power optimistic. H2 concerns single updates on the prospective set: (a) a one-sided 95\% upper bound of SER of at most 0.15, (b) a lower SER than B3, and (c) an abstention rate of at most 0.50.
+
+The system drafts with \texttt{gpt-6.1-sol} at high reasoning effort, judges relevance with the same model at medium effort, and maps documents with \texttt{gpt-5.4-mini-\allowbreak 2026-03-17}. These are the versions that the API reported for the measured calls, which ran between 16 and 30 November 2026 (UTC+7) after the freeze. Both models run with the default sampling of the API and without a seed. Each drafting prompt holds the vocabulary of the knowledge base, up to 220 of its records that relate to the document, the payroll attributes of the company, and the document text. The model answers in a fixed JSON schema. The second drafting model Claude Sonnet 5.5 (\texttt{claude-sonnet-5-5}) repeats the 39 real documents and 20 prospective units, namely every fourth unit after the 80 were sorted by the size of the change, with results in Appendix~\ref{sec:res-gate}.
+
+The system was frozen after its prompts and gates had been tuned only on development data, namely the events of 2012--2022 and four synthetic policies. However, the authors designed the vocabulary of facts and functions knowing the test regulations, so it already held elements such as the TER lookup, the eligibility of DTP by business classification code, and the rounding mode. The drafting model had to express each change in this vocabulary, and changes that need a new function or a new payroll attribute lie outside the tested space.
+
+The most consequential of the departures from the plan listed in Table~\ref{tab:deviations} is a correction of the engine after the measured runs. The frozen engine read the company layer at its latest version regardless of the knowledge date and applied \emph{lex posterior} without the conflict check of Algorithm~\ref{alg:engine}. Every recorded result was therefore checked again with the corrected engine and without new model calls. The gates gave the same logs for all drafts including the repaired ones in all 415 recorded results (80 prospective units, 39 real documents and 13 regulations in the isolated runs, 59 in the Sonnet runs, and 224 chain steps), and the consensus selected the same draft in every case. The measured decisions thus stand as recorded and are scored with the corrected engine in Section~\ref{sec:results}. Where the scores of the frozen engine differ, they are given beside the corrected ones, as in Table~\ref{tab:chain}.
+
+\begin{table*}[!t]
+\caption{Departures from the analysis plan and their effect on the reported results.}
+\label{tab:deviations}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}P{5.2cm}L@{}}
+\toprule
+Departure & Effect \\
+\midrule
+Engine corrected after the measured runs (company layer read at the knowledge date, conflict check for \emph{lex posterior}) & No recorded decision changed. Late uploads of company policies: earlier payroll reproducible in 93 of 93 scenarios, against 4 with the frozen engine (regulations 15 of 15 with both). Pooled payslip accuracy on the payroll date: reviewer 0.962 and code 0.940, against 0.974 and 0.951 with the frozen engine. H1 difference from the unrounded accuracies $+0.022$ with both. The frozen engine counted an agreement on the payslips paid before the engineer wrote it, which raised the scores of both conditions and of the reference-based comparison alike. \\
+Prompt of one distractor in the chain of Company C showed a labor agreement written only after the distractor was issued & The distractor was judged not relevant, and no payslip changed. The recheck compared the knowledge base shown in every recorded prompt with the corrected view and found no other such case. \\
+Power simulation run after the freeze but before the chains & H1 reported as an estimate, as the plan prescribed for power below 0.80. \\
+Plan named 48 event--chain pairs of regulations & The planned 48 pairs are reported first. Adding the six labor agreements as pairs of their own gives 54 pairs. \\
+Analyses added after the runs & Reported as exploratory: bootstrap over companies, leave-one-company-out, late upload of company policies, gate ablation, rupiah size of errors, accuracy on changed employee-months, rescoring on enlarged test spaces, a check of the 26 silent errors (15 prospective, 2 real, 9 chained) against the provision text with the AI assistant, root-cause attribution, grid and curve of approval and code delays, 162 fresh late-upload scenarios, sign test over companies, comparison of B2 with the system, risk per proposal with its coverage, and bootstrap intervals of kappa. \\
+Date check of G2 corrected for the ablation & The recorded drafts never reached the corrected case. \\
+Not carried out within the budget & Cross-layer impact analysis and full-text reading of long documents are not reported. A baseline in which an LLM patches calculator code and a timing study of the engineer are discussed as limitations (Section~\ref{sec:limitations}). \\
+\bottomrule
+\end{tabularx}
+\end{table*}

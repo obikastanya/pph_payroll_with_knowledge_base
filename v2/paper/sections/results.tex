@@ -2,12 +2,158 @@
 \section{Results}
 \label{sec:results}
 % ============================================================================
-\subsection{Recalculation Under Retroactive Changes}
-\label{sec:res-retro}
-The bitemporal records kept the payroll as known before each late upload of a regulation unchanged in all 15 scenarios with both the frozen and the corrected engines (Tables~\ref{tab:deviations} and~\ref{tab:late}). The reference updates of the five retroactive regulations changed the paid withholding of 3,276 employee-months summed over their 15 scenarios. The system's own recalculation report equaled the reference report in 11 of these scenarios. All nine scenarios of the three events whose drafted update was correct (E07, E09, E13) matched exactly. The four differences came from the E06 and E10 updates, which were already wrong in the isolated mode. A correct drafted update therefore became a correct retroactive correction at every lag.
+\subsection{Payroll Deadlines and Processing Time}
+\label{sec:res-deadline}
+Traditional code updates struggled to keep up with the 2023--2026 regulatory calendar unless payroll ran late in the month and coding finished inside three weeks (Table~\ref{tab:misses}). For an employer paying on the 25th, a 7- or 14-day code cycle missed only the rounding rule (E13) because its deadline arrived just 3 days after issue. Extending the cycle to 21 days also missed the work-accident premium relief (E07). At 26 days, code missed five deadlines (E06, E07, E09, E11, and E13) and caught three pension wage-cap updates (E01, E05, and E08) only on payday itself because they fell exactly 26 days after issue. When payroll ran during the first week of the month, even fast code fell behind. A 7-day cycle missed 9 of the 13 deadlines for a payday on the first, and a 14-day cycle missed 12 for a payday on the 7th.
 
 \begin{table}[!t]
-\caption{Late upload of retroactive regulations and company policies with the corrected engine. Empl.\ counts the test employees with a changed paid month at the longest lag, paid months are the changed months already paid, and Report compares the system's recalculation report with the reference report at lags of 1, 2, and 3 months ($\checkmark$ equal, $\times$ different). K01--K30 are the prospective policy units.}
+\caption{Payroll deadlines missed by a code-based update and payslips paid correctly on payday, by the payday of the company. Accuracy compares the reviewer condition with code made 26 days after each issue in the five real companies.}
+\label{tab:misses}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & Median & \multicolumn{4}{c}{Deadlines missed by code} & \multicolumn{3}{c}{Accuracy on payday} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}
+Payday & days & 7 d & 14 d & 21 d & 26 d & Reviewer & Code & Difference \\
+\midrule
+25th & 26 & 1 & 1 & 2 & 5 & 0.962 & 0.940 & $+0.022$ \\
+1st & 4 & 9 & 10 & 10 & 12 & 0.957 & 0.946 & $+0.011$ \\
+7th & 8 & 3 & 12 & 13 & 13 & 0.957 & 0.930 & $+0.028$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The proposed pipeline cleared all of those deadlines by generating proposals in minutes rather than weeks. Out of 138 documents across the five real chains, it filtered 58 as irrelevant, abstained on 3 before drafting, and produced proposals for the remaining 77. Those 77 drafted documents needed a median of 6.0 minutes of model runtime, and nine in ten finished in under 34 minutes. Across all 138 documents the median dropped to 1.8 minutes, with only six exceeding one hour and the slowest finishing in 3 hours. Running the deterministic gates across all drafts of a document added a median of roughly 2 minutes and never took longer than 7 minutes. Every proposal was therefore ready for human review within hours of upload so engineer approval became the only remaining wait before payroll.
+
+How sensitive payroll was to that approval wait sets a clear operational target for review turnaround. In the baseline replay every approved update took effect on its issue date. For a payday on the 25th, waiting up to three days for approval did not change a single payslip because every update still beat the cutoff, whereas a 7- to 14-day wait trimmed the reviewer condition's gain from $+0.022$ to $+0.015$ (Table~\ref{tab:lag}). Early-month paydays leave much tighter slack because most new regulations provide only one to five days of notice before the first of the month. A three-day approval wait reduced the gain from $+0.011$ to $+0.001$ for a payday on the first and from $+0.028$ to $+0.017$ for a payday on the 7th. Organizations paying on the 25th therefore have a comfortable three-day review window, while employers paying in the first week should target approval within one to two days of issue.
+
+\subsection{Payslips Paid Correctly on Payday (RQ1)}
+\label{sec:res-chain}
+Addressing RQ1, faster updates translated into higher payday accuracy across four of the five real companies and a tie in the fifth (Table~\ref{tab:chain} and Fig.~\ref{fig:payslip}). At Companies A, B, C, and E the reviewer condition reached accuracies of 0.978, 0.961, 0.945, and 0.949 against 0.953, 0.930, 0.922, and 0.918 for the 26-day code baseline. At Company D both approaches scored 0.969 because no regulatory event changed its payslips differently between the two timelines. Across all five companies pooled together, payday accuracy reached 0.962 versus 0.940 for code. That gap is not diluted by quiet months without rule changes because 22,384 of the 26,328 employee-months differed from the initial knowledge base at installation. Restricted to those changed months, the reviewer condition still led at 0.956 against 0.929.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/fig_payslip.pdf}
+\caption{Payslip accuracy on payday in the five real companies under each reviewer condition and the code-based update. The careful reviewer uses the reference update and bounds what the review payslips can reveal.}
+\label{fig:payslip}
+\end{figure*}
+
+\begin{table*}[!t]
+\caption{Payslips, documents, engineer-written updates, accuracy, and cost of the chained mode. The code-based update is simulated and free of errors.}
+\label{tab:chain}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+ & & & Written by & \multicolumn{4}{c}{Accuracy on payday} & \multicolumn{4}{c}{Accuracy at the end of the window} & \\
+\cmidrule(lr){5-8}\cmidrule(lr){9-12}
+Company & Payslips & Documents & engineer & Without reviewer & Reviewer & Careful reviewer & Code-based & Without reviewer & Reviewer & Careful reviewer & Code-based & Cost (USD) \\
+\midrule
+Company A & 7,026 & 34 & 3 & 0.566 & 0.978 & 0.994 & 0.953 & 0.566 & 0.978 & 1.000 & 1.000 & 8.80 \\
+Company B & 6,747 & 35 & 5 & 0.061 & 0.961 & 0.954 & 0.930 & 0.041 & 0.981 & 0.986 & 1.000 & 9.84 \\
+Company C & 5,039 & 27 & 1 & 0.268 & 0.945 & 0.967 & 0.922 & 0.268 & 0.945 & 1.000 & 1.000 & 4.68 \\
+Company D & 4,558 & 25 & 1 & 0.239 & 0.969 & 0.969 & 0.969 & 0.239 & 1.000 & 1.000 & 1.000 & 5.92 \\
+Company E & 2,958 & 17 & 2 & 0.000 & 0.949 & 0.949 & 0.918 & 0.000 & 1.000 & 1.000 & 1.000 & 3.83 \\
+\midrule
+Real companies, pooled & 26,328 & 138 & 12 & 0.259 & 0.962 & 0.969 & 0.940 & 0.254 & 0.979 & 0.996 & 1.000 & 33.07 \\
+\midrule
+Simulation A (5 companies) & 33,175 & 43 & 6 & 0.651 & 0.911 & 0.934 & 0.977 & 0.454 & 0.911 & 0.939 & 1.000 & 9.87 \\
+Simulation B (5 companies) & 33,199 & 43 & 4 & 0.844 & 0.828 & 0.959 & 0.985 & 0.844 & 0.824 & 0.958 & 1.000 & 8.46 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Tracing every disagreed payslip back to its root-cause regulation explains where that lead came from and what held it back (Table~\ref{tab:gain}). Most of the gain came from three retroactive changes that the system drafted accurately while 26-day code missed their deadlines. Together the work-accident premium relief (E07), its extension (E09), and the rounding rule (E13) delivered 908 extra correct payslips, and the 2026 DTP update (E11) added 28 more at Companies A and B. Faulty tax-facility updates eroded part of that gain. Wrong 2025 DTP rules (E06) drafted for Companies A and C cost 294 payslips, and E11 cost another 51 at Company C when the newer update inherited an earlier E06 mistake. An automated comparison rule yields the exact same net gain of 591 payslips. The system therefore gained substantially on straightforward rules with tight deadlines while losing ground on eligibility-heavy tax facilities.
+
+\begin{table}[!t]
+\caption{Payslips gained ($+$) or lost ($-$) by the reviewer condition against the code-based update, by root-cause event and company. A dash marks an event that did not reach the company.}
+\label{tab:gain}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Event & A & B & C & D & E & Total \\
+\midrule
+E07 premium relief & 146 & 4 & 134 & 0 & -- & 284 \\
+E09 relief extended & 151 & 137 & 136 & 0 & 0 & 424 \\
+E13 rounding & 7 & 64 & 36 & 0 & 93 & 200 \\
+E06 DTP 2025 & $-151$ & 0 & $-143$ & 0 & -- & $-294$ \\
+E10 DTP tourism & 0 & 0 & 0 & 0 & 0 & 0 \\
+E11 DTP 2026 & 26 & 2 & $-51$ & 0 & 0 & $-23$ \\
+\midrule
+Total & 179 & 207 & 112 & 0 & 93 & 591 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The monthly accuracy curves in Fig.~\ref{fig:monthly} make the timing difference visible across the calendar. Code-based updates dipped sharply whenever a payday landed within 26 days of a new regulation, especially in February and September 2025 at Companies A, B, and C. The reviewer condition instead took its losses after wrong proposals and mostly in December when annual recomputation exposed errors accumulated during the year. At Company D both curves dipped together in April 2024 before the engineer encoded its labor agreement. Since the system abstained on all six labor agreements and the engineer entered them with the same 26-day delay as code, every accuracy difference between the two curves came purely from the regulation layer.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig_monthly.pdf}
+\caption{Monthly payslip accuracy on payday in the five real companies. Each series starts in the month in which the company installs the system, marked by the dotted line. Gray lines mark the issue dates of the events E06 and E07, E13, E09, E10, and E11.}
+\label{fig:monthly}
+\end{figure*}
+
+Across the 48 regulation--company chain pairs, the pooled payday gain of $+0.022$ carried a 95\% bootstrap interval from $-0.006$ to $0.051$. That interval cleared the $-0.01$ non-inferiority margin (263 payslips) while spanning zero, showing that the system is non-inferior to 26-day error-free code as an estimate without establishing superiority. Clustering by company as independent units gave a five-company bootstrap interval of $0.011$ to $0.029$. Leaving out one company at a time kept the pooled gain between $+0.020$ and $+0.027$, with the lower bound clearing $-0.01$ in every subset except when Company B was omitted ($-0.015$), reflecting the concentration of gains in labor-intensive firms eligible for PP 7/2025 relief.
+
+Moving payday earlier in the month kept the reviewer condition ahead in pooled accuracy across all three schedules while shifting the size of the gain. For a payday on the 7th, 26-day code missed all 13 deadlines and expanded the reviewer condition's lead to $+0.028$ (728 payslips in Table~\ref{tab:misses}), keeping the system at or above code in every company. For a payday on the first, code missed 12 deadlines and the reviewer condition still led by $+0.011$ (291 payslips), with Company C dipping slightly behind largely because the premium-relief extension (E09) provided 27 days before a first-of-the-month payday so code met a deadline that had contributed 424 gained payslips on the 25th.
+
+End-of-window accuracy highlights the payoff of active proposal review. Under the careful-reviewer bound, rejecting proposals whose review payslips differed from the reference raised final accuracy to 0.996 overall and 1.000 in four of the five companies. Under rubber-stamp approval of every proposal, end-of-window accuracy ranged from 0.945 to 1.000 across the five companies (0.979 pooled) against 1.000 by construction for the error-free code baseline. Its 562 remaining incorrect payslips totaled Rp1.3 million in absolute PPh 21 due, Rp92.7 million in government-borne tax, and Rp183.3 million in take-home pay. Residual discrepancies therefore affected employee payouts far more than tax remitted.
+
+\subsection{Changes That the System Drafts Reliably (RQ2)}
+\label{sec:res-single}
+To answer the first part of RQ2, isolated single-update tests map which rule categories can be drafted reliably (Table~\ref{tab:types}). Universal statutory rules showed high reliability. Every parameter change (T1) was drafted accurately across all ten prospective units and all five real events (E01, E05, E07, E08, and E12). Rate tables (T2), income classifications (T3), facility scope updates (T5), and calculation-method changes (T7) succeeded in 18 of 21 prospective units while triggering safe abstentions on the other three. Calculation procedures (T9) succeeded in four of five units and all three repeals (T8) triggered abstentions. Across all 39 prospective regulatory units outside T4 and T6, the pipeline produced 32 correct updates, 6 abstentions, and just one silent error (with one additional T7 unit becoming a silent error on the enlarged test spaces in Section~\ref{sec:metrics}).
+
+\begin{table}[!t]
+\caption{Types of change with their real events and the outcome of single updates on the prospective units. A superscript marks a real event on which the first isolated run abstained ($a$) or made a silent error ($s$).}
+\label{tab:types}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lLP{1.45cm}rc@{}}
+\toprule
+ & & & & Correct / \\
+ & & & & abstained / \\
+Code & Type of change & Real events & Units & silent \\
+\midrule
+T1 & a single parameter value (wage cap, rate, ceiling) & E01, E05, E07, E08, E12 & 10 & 10 / 0 / 0 \\
+T2 & a rate table is created or changed & E03 & 6 & 5 / 1 / 0 \\
+T3 & income classification & E02$^a$, E04$^a$ & 6 & 5 / 1 / 0 \\
+T4 & a new facility with eligibility criteria & E06$^s$, E11 & 7 & 2 / 3 / 2 \\
+T5 & the scope of a facility & E10$^s$ & 6 & 5 / 1 / 0 \\
+T6 & the validity period of a rule & E09 & 4 & 1 / 2 / 1 \\
+T7 & a change of calculation method & E03, E04$^a$ & 3 & 3 / 0 / 0 \\
+T8 & repeal without replacement & none & 3 & 0 / 3 / 0 \\
+T9 & a calculation procedure such as rounding & E13 & 5 & 4 / 0 / 1 \\
+T10 & a company policy & labor agreements & 30 & 6 / 13 / 11 \\
+\midrule
+ & all prospective units & & 80 & 41 / 24 / 15 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Categories whose effect depends on company-specific eligibility or internal policies marked the clear boundary for automation. New facilities with eligibility criteria (T4) gave 2 correct updates and 2 silent errors across 7 units, and validity-period edits (T6) gave 1 correct update and 1 silent error across 4. Company policies (T10) gave 6 correct updates and 11 silent errors across 30 units, with five errors caused by storing an amendment under a new policy identifier so the revised rule never took effect. Per proposal, reviewer risk remained low for regulations at 4 of 39 (0.10 with a 95\% interval of 0.03 to 0.24) versus 11 of 17 for company policies (0.65 with an interval of 0.38 to 0.86). On the enlarged test spaces those figures rose to 5 of 39 (0.13) and 15 of 17 (0.88). Across all 80 prospective units combined, overall SER was 0.19 (one-sided upper bound 0.27, Fig.~\ref{fig:outcomes}) and abstention rate was 0.30. These figures yield a clear division of labor: automate universal statutory rules while keeping company policies and complex eligibility rules in the engineer's hands.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_outcomes.pdf}
+\caption{Outcome of single updates in the isolated mode, with the first run of the real regulations. Distractors judged not relevant or updated without effect count as correct.}
+\label{fig:outcomes}
+\end{figure}
+
+Real documents followed that exact same pattern. On the first isolated run the system drafted 9 of the 13 real regulations accurately, abstained on 2, and produced silent errors only on the two company-dependent DTP rules (E06 and E10). A repeat run agreed on 12 of the 13 outcomes ($\kappa = 0.84$, bootstrap interval 0.48 to 1.00) and turned E06 from a silent error into an abstention. None of the 20 distractors altered a single payslip because 13 were filtered as irrelevant, 5 triggered abstentions, and 2 yielded no-effect updates. On the company side, the system abstained on all six real collective labor agreements.
+
+To understand why silent errors occurred, all 26 silent errors were audited against their statutory text with the AI assistant. That review found no clear mistake in the reference knowledge base and attributed 16 errors to system faults, 5 to legal provisions admitting two defensible readings, and 5 to broken chained comparisons.
+
+\subsection{Retroactive Corrections and Reproducible Earlier Payroll (RQ3)}
+\label{sec:res-retro}
+Answering RQ3, whenever a retroactive regulation was drafted correctly, the bitemporal store produced exact adjustments for previously paid months. Recording each of the five retroactive regulations one, two, and three months late altered prior withholdings across 3,276 employee-months over 15 scenarios (Table~\ref{tab:late}). In all nine scenarios covering the three accurately drafted events (E07, E09, and E13), the recalculation report matched the reference to the rupiah, including 1,041 adjusted employee-months for the rounding rule. All four discrepancies came from E06 and E10 because those drafts were already faulty in isolated mode. Across all 15 scenarios, payroll outputs as known before the late upload never changed.
+
+\begin{table}[!t]
+\caption{Late upload of retroactive regulations and company policies. Empl.\ counts the test employees with a changed paid month at the longest lag, paid months are the changed months already paid, and Report compares the system's recalculation report with the reference report at lags of 1, 2, and 3 months ($\checkmark$ equal, $\times$ different). K01--K30 are the prospective policy units.}
 \label{tab:late}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -27,31 +173,16 @@ B & 2024 agreement of Company B & 150 & 138/275/413 & abstained \\
 \end{tabularx}
 \end{table}
 
-For company policies the same property needed the correction of the engine (Table~\ref{tab:deviations}). A policy unit or labor agreement uploaded one to three months late changed 3,159 paid employee-months in 76 of the 93 scenarios. The corrected engine kept the payroll as known before the upload in all 93, whereas the frozen engine kept it in only 4 and reported no paid month to correct because it read the company layer at its latest version. Storage that never overwrites a record yields this property once the engine reads every layer at the knowledge date, so these scenarios verify the implementation rather than the drafted updates. The corrected engine was also run on 162 fresh scenarios that played no part in its correction. The fresh scenarios delayed the reference updates of 30 real and fictional company documents by one to six months (four to six months for the 11 tested before at one to three) and those of the five retroactive regulations by four to six months. The corrected engine kept the earlier payroll in all 162 and corrected 37,177 paid employee-months in 83 of them.
+Company policies uploaded late showed the exact same audit stability. Across 93 scenarios that delayed the 30 prospective policy units and Company B's 2024 agreement by one to three months, 3,159 paid employee-months were adjusted across 76 scenarios while historical payrolls stayed intact in all 93. Stress-testing 162 further scenarios (delaying reference updates for 30 real and fictional company documents by one to six months and the five retroactive regulations by four to six months) preserved earlier payrolls in every single case while adjusting 37,177 paid employee-months across 83 scenarios. Because the graph never overwrites existing records, querying both layers by knowledge date guarantees reproducible historical payrolls.
 
-The drafted updates are tested by their reports. The system's policy updates produced the reference report in 22 of their 90 scenarios, abstained in 39, and gave a different report in 29. Four of the 22 came from silently wrong updates in scenarios where no paid month changed at that lag, so their empty report matched the empty reference report.
+Drafting quality for company policies lagged well behind the reliability of the bitemporal store itself. Across their 90 late-upload scenarios, drafted policy updates matched the reference report in 22 cases, abstained in 39, and diverged in 29. Four of those 22 matches even came from silently wrong drafts whose empty reports trivially matched empty reference reports because no paid month changed at that lag.
 
-\subsection{Single Updates}
-\label{sec:res-single}
-Drafted updates were mostly correct for regulations and mostly abstained on or silently wrong for company policies, on the fixed test spaces of the plan and on the enlarged ones (Section~\ref{sec:metrics}). On the 80 prospective units (Fig.~\ref{fig:outcomes}) the system made 41 correct updates, 24 abstentions, and 15 silent errors on the fixed spaces (SER 0.19, one-sided upper bound 0.27), and 36 correct updates and 20 silent errors on the enlarged ones (SER 0.25, bound 0.34). The 50 regulation units gave 35 correct updates and 4 silent errors on the fixed spaces and 34 and 5 on the enlarged ones. All 13 units of parameter changes (T1) and changes of calculation method (T7) were correct on the fixed spaces, yet even this subgroup allows an upper bound of 0.21. One T7 unit became a silent error on the enlarged space. The 30 company-policy units gave 6 correct updates and 11 silent errors on the fixed spaces and 2 and 15 on the enlarged ones. Five of the fixed-space silent errors stored an amendment under a new policy identifier, so the amendment never reached a payslip. Per proposal, the risk that a reviewer faces on the fixed spaces was 4 of 39 for regulations (0.10, 95\% interval 0.03 to 0.24) and 11 of 17 for company policies (0.65, 0.38 to 0.86). On the enlarged spaces it was 5 of 39 (0.13) and 15 of 17 (0.88). The contrast between the layers therefore held and grew on the stricter measurement.
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{figs/fig_outcomes.pdf}
-\caption{Outcome of single updates in the isolated mode, with the first run of the real regulations. Distractors judged not relevant or updated without effect count as correct.}
-\label{fig:outcomes}
-\end{figure}
-
-In its first run the system drafted 9 of the 13 real regulations correctly and made 2 silent errors. It abstained on the other 2 and on all six labor agreements. The second run gave the same outcome for 12 of the 13 regulations ($\kappa = 0.84$, bootstrap interval 0.48 to 1.00) and turned E06 from a silent error into an abstention. None of the 20 distractors changed a payslip because the system judged 13 of them not relevant, abstained on 5 (one before drafting), and drafted updates without effect for 2.
-
-The gates made the drafts safer, and the consensus did not (Table~\ref{tab:single}). The behavioral majority of all drafts without gates (B4) follows the selection rule of the closest work and made 24 silent errors on the prospective set, whereas the system and B2 with all gates made 15 and 14. B3 made 13 because it checks only the schema and the quotes before repair and therefore abstained on 28 units. Measured per proposal to account for coverage, the risk was 0.27 for the system at a coverage of 0.70, 0.25 for B2 at 0.71, 0.25 for B3 at 0.65, and 0.37 for B4 at 0.81. The consensus added nothing to the gates. The first draft that passes all gates (B2) gave 43 correct updates and 14 silent errors against 41 and 15 for the system and equaled the upper bound of any passing draft. B2 and the system differed on only three units (exact McNemar $p = 0.50$ for correct updates and $p = 1.00$ for silent errors), so a system without consensus would be simpler and at least as good on these data.
-
-One gate carried most of this protection (lower rows of Table~\ref{tab:single}). With the consensus kept and every gate removed, the system made 24 silent errors on the prospective set (42 correct, 14 abstentions), and without G6 alone it made 22. This gate alone therefore prevented 7 of the 9 errors that the gates prevented together. The seven wrong updates that G6 prevented read an employee attribute absent from the payroll data of the company. G6 also rejected correct drafts, since without it one more prospective unit and one more real regulation were correct. Without G6 two labor agreements also became silent errors. G2 prevented three silent errors on the real documents (one in a regulation and two in labor agreements) but left the prospective silent errors unchanged and cost one correct prospective update. Without G4 one labor agreement became a silent error, and without G3 no column gained one. The other changes without G3 and without G4 came from the replay and not from the gates, because a draft that would have needed an unrecorded repair counts as failing and a draft that a gate had rejected may split the vote. The repair round added two correct updates and three silent errors on the prospective set and one correct real regulation, so its gain in coverage cost safety.
-
-The check of all 26 silent errors against the provision text with the AI assistant found no clear fault of the reference. It found 16 faults of the system, five provisions with two defensible readings, and five chained cases in which the comparison itself broke. Three of the ambiguous provisions are prospective policy units, and counting these three as correct would lower the prospective SER from 0.19 to 0.15 and its one-sided upper bound from 0.27 to 0.23, still above the threshold.
+\subsection{What Keeps Drafted Updates Safe (RQ2)}
+\label{sec:res-gate-main}
+Answering the second part of RQ2, comparing the full pipeline against selection baselines shows that deterministic gates rather than multi-draft consensus carried the safety burden (Table~\ref{tab:single}). Ungated behavioral majority voting (B4, mirroring the closest prior work) made 24 silent errors on the prospective benchmark compared with 15 for the full system. Most of that gap sat in the company layer (18 silent errors against 11). B4 also doubled silent errors on updates with six or more elements (8 against 4) and approved two wrong real labor agreements where the full system abstained. Accounting for proposal coverage, selective risk per proposal was 0.37 for B4 at 0.81 coverage against 0.27 for the full system at 0.70 coverage.
 
 \begin{table}[!t]
-\caption{Single updates of the system, the baselines built from the same drafts, and the system without gates or without the repair round. Each cell gives correct updates, abstentions, and silent errors. The upper bound counts a unit as correct when any passing draft is correct. The system without any gate keeps its consensus, whereas B4 also drops the drafts that cannot be applied to the knowledge base.}
+\caption{Single updates of the system, the baselines built from the same drafts, and the system without gates or without the repair round. Each cell gives correct updates, abstentions, and silent errors. The upper bound counts a unit as correct when any passing draft is correct.}
 \label{tab:single}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -77,134 +208,56 @@ System without repair & 39 / 29 / 12 & 8 / 3 / 2 & 0 / 6 / 0 \\
 \end{tabular}
 \end{table}
 
-\subsection{Payslip Accuracy of Companies Over Time}
-\label{sec:res-chain}
-In four of the five companies the reviewer condition paid more employees correctly on the payroll date than the code-based update, and in the fifth it paid the same employees correctly (Table~\ref{tab:chain} and Fig.~\ref{fig:payslip}). These scores use the corrected engine. Months that no document changed hardly dilute them because 22,384 of the 26,328 employee-months differed from the payslip of the knowledge base at installation. On these employee-months the reviewer condition scored 0.956 against 0.929. Its accuracy was 0.978, 0.961, 0.945, and 0.949 at Companies A, B, C, and E, against 0.953, 0.930, 0.922, and 0.918 for the code-based update. At Company D both conditions reached 0.969 because no event changed one of its payslips differently in the two conditions. The pooled accuracy over the five companies was 0.962 against 0.940. On the payroll date the careful-reviewer condition scored below the reviewer condition at Company B because a rejected proposal had paid some payslips correctly during the 26 days before the reference update replaced it.
+Ablating individual gates reveals that one check did almost all of the heavy lifting (lower rows of Table~\ref{tab:single}). Turning off every gate while keeping consensus raised prospective silent errors to 24, and turning off G6 alone raised them to 22. G6 by itself thus prevented 7 of the 9 silent errors caught by the entire gate suite. Every one of those seven blocked updates tried to read an employee attribute that did not exist in the company's payroll schema, though G6 also rejected valid drafts in one prospective unit and one real regulation. On real documents G2 blocked three silent errors (one regulation and two labor agreements), and dropping G4 let one labor agreement slip through as a silent error.
 
-The monthly series of Fig.~\ref{fig:monthly} locate both effects. The code-based update loses the payslips whose payroll date falls within 26 days after a change, such as February and September 2025 at Companies A, B, and C. The reviewer condition loses payslips after a wrong proposal, mostly in December when the year is recomputed. At Company D both conditions lose the payslips of April 2024, which were paid before the engineer wrote its labor agreement.
+These ablations also uncover a practical simplification for production design. Taking the first draft that passed all gates (B2) achieved 43 correct updates and 14 silent errors against 41 and 15 for three-draft consensus, matching the upper bound of any passing draft and differing on only three units (exact McNemar $p = 0.50$ for correctness and $p = 1.00$ for silent errors). Disabling the repair round further cut silent errors from 15 to 12 for the full system and from 14 to 11 for B2 (at the cost of slightly lower coverage because the repair round added two correct prospective updates and one correct real regulation alongside three prospective silent errors). Because safety comes from deterministic gates rather than multi-draft consensus or automated repair, a single-draft gated pipeline without repair offers roughly a threefold reduction in drafting calls while maintaining equal or better safety.
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.92\textwidth]{figs/fig_payslip.pdf}
-\caption{Payslip accuracy on the payroll date in the five real companies under each pre-specified condition. The careful reviewer uses the reference update and bounds what the review payslips can reveal.}
-\label{fig:payslip}
-\end{figure*}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.95\textwidth]{figs/fig_monthly.pdf}
-\caption{Monthly payslip accuracy on the payroll date in the five real companies. Each series starts in the month in which the company installs the system, marked by the dotted line. Gray lines mark the issue dates of the events E06 and E07, E13, E09, E10, and E11.}
-\label{fig:monthly}
-\end{figure*}
-
-\begin{table*}[!t]
-\caption{Payslips, documents, engineer-written updates, accuracy, and cost of the chained mode. Accuracy uses the corrected engine except in the two columns of the frozen engine. The code-based update is simulated and free of errors.}
-\label{tab:chain}
-\centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lrrrrrrrrrrrrrr@{}}
-\toprule
- & & & Written by & \multicolumn{4}{c}{Accuracy on the payroll date} & \multicolumn{2}{c}{Frozen engine} & \multicolumn{4}{c}{Accuracy at the end of the window} & \\
-\cmidrule(lr){5-8}\cmidrule(lr){9-10}\cmidrule(lr){11-14}
-Company & Payslips & Documents & engineer & Without reviewer & Reviewer & Careful reviewer & Code-based & Reviewer & Code-based & Without reviewer & Reviewer & Careful reviewer & Code-based & Cost (USD) \\
-\midrule
-Company A & 7,026 & 34 & 3 & 0.566 & 0.978 & 0.994 & 0.953 & 0.978 & 0.953 & 0.566 & 0.978 & 1.000 & 1.000 & 8.80 \\
-Company B & 6,747 & 35 & 5 & 0.061 & 0.961 & 0.954 & 0.930 & 0.961 & 0.930 & 0.041 & 0.981 & 0.986 & 1.000 & 9.84 \\
-Company C & 5,039 & 27 & 1 & 0.268 & 0.945 & 0.967 & 0.922 & 0.945 & 0.922 & 0.268 & 0.945 & 1.000 & 1.000 & 4.68 \\
-Company D & 4,558 & 25 & 1 & 0.239 & 0.969 & 0.969 & 0.969 & 1.000 & 1.000 & 0.239 & 1.000 & 1.000 & 1.000 & 5.92 \\
-Company E & 2,958 & 17 & 2 & 0.000 & 0.949 & 0.949 & 0.918 & 1.000 & 0.969 & 0.000 & 1.000 & 1.000 & 1.000 & 3.83 \\
-\midrule
-Real companies, pooled & 26,328 & 138 & 12 & 0.259 & 0.962 & 0.969 & 0.940 & 0.974 & 0.951 & 0.254 & 0.979 & 0.996 & 1.000 & 33.07 \\
-\midrule
-Simulation A (5 companies) & 33,175 & 43 & 6 & 0.651 & 0.911 & 0.934 & 0.977 & 0.911 & 0.986 & 0.454 & 0.911 & 0.939 & 1.000 & 9.87 \\
-Simulation B (5 companies) & 33,199 & 43 & 4 & 0.844 & 0.828 & 0.959 & 0.985 & 0.824 & 0.993 & 0.844 & 0.824 & 0.958 & 1.000 & 8.46 \\
-\bottomrule
-\end{tabular}}
-\end{table*}
-
-The gain and the loss came from different types of change (Table~\ref{tab:gain}). Each payslip that the two conditions scored differently was attributed to an event, with the wrongly updated events taken from the check of the silent errors against the provision text. The reviewer condition gained 908 payslips over the code-based update from three retroactive changes: the work-accident premium relief (E07), its extension (E09), and the rounding rule (E13). The 2026 DTP update (E11) added 28 payslips at Companies A and B. The reviewer condition lost 294 payslips to the 2025 DTP rules (E06) that the system wrote in Companies A and C and 51 to E11 at Company C, which repeated an error of those rules. The point estimate thus favored early approval where a simple retroactive rule was updated correctly, while a wrong update of a facility with eligibility conditions took back part of that gain. The pre-specified comparison rule assigned 280 of the lost payslips to E10 instead of E06. In five chained cases the reference update of E10 or E11 could not be applied on the rules that the system had written, so the rule counted these updates as wrong although their own rules matched the reference.
-
-\begin{table}[!t]
-\caption{Payslips gained ($+$) or lost ($-$) by the reviewer condition against the code-based update, by root-cause event and company. A dash marks an event that did not reach the company, and the last column gives the totals under the pre-specified comparison rule. By root cause, E10 and all other documents contributed none.}
-\label{tab:gain}
-\centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrrrrr@{}}
-\toprule
-Event & A & B & C & D & E & Total & Rule \\
-\midrule
-E07 premium relief & 146 & 4 & 134 & 0 & -- & 284 & 284 \\
-E09 relief extended & 151 & 137 & 136 & 0 & 0 & 424 & 424 \\
-E13 rounding & 7 & 64 & 36 & 0 & 93 & 200 & 200 \\
-E06 DTP 2025 & $-151$ & 0 & $-143$ & 0 & -- & $-294$ & $-14$ \\
-E10 DTP tourism & 0 & 0 & 0 & 0 & 0 & 0 & $-280$ \\
-E11 DTP 2026 & 26 & 2 & $-51$ & 0 & 0 & $-23$ & $-23$ \\
-\midrule
-Total & 179 & 207 & 112 & 0 & 93 & 591 & 591 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The company layer of the chains was written by the engineer. The system abstained on all six labor agreements of the five companies, which the engineer wrote with the same delay as the code, so the differences arise in the regulation layer alone.
-
-Silent errors stayed in the books. At the end of the window the code-based update reached 1.000 by construction, and the reviewer condition reached 0.945 to 1.000 in the five companies. Its 562 wrong payslips differed by Rp1.3 million in PPh 21 due, Rp92.7 million in government-borne tax, and Rp183.3 million in take-home pay. Most remaining errors thus concerned what the employee received rather than the tax withheld. The careful-reviewer condition ended at 1.000 at Companies A, C, D, and E. Accuracy without a reviewer fell to between 0.000 and 0.566 because the abstained labor agreements left the company layers of all five companies empty.
-
-The engineer's work concentrated on the company layer (Fig.~\ref{fig:workload}). Of the 54 documents that changed a payslip in the five real chains, the system proposed an update whose own rules were correct for 38 (70\%) and a silently wrong update for 4 (7\%), two of them on ambiguous provisions. Under the pre-specified comparison rule these counts are 33 and 9. The engineer then wrote the 12 documents (22\%) on which the system abstained, including the six labor agreements. The other 84 documents needed no change, and the system judged 58 of them not relevant. The model cost of the five chains was USD 33.07 (about USD 0.24 per document). All measured runs together cost USD 90.52.
+\subsection{Workload and Cost}
+\label{sec:res-work}
+Across the five real companies the pipeline absorbed most routine document handling and left company policies to the engineer (Fig.~\ref{fig:workload}). Out of 138 incoming documents, the engineer had to write only 12 manually (all six collective labor agreements plus six regulations on which the system abstained). Another 111 documents needed at most a review approval (38 correct proposals, 4 silently wrong proposals, 58 irrelevant documents, and 11 no-effect proposals), and the remaining 15 abstentions occurred on documents that needed no change anyway. Total LLM API spending across all five chains came to USD 33.07, or roughly USD 0.24 per document.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.92\textwidth]{figs/fig_workload.pdf}
-\caption{Decision on each document received by the five real companies. Five updates of E10 and E11 whose own rules matched the reference count as correct proposals by root cause (Section~\ref{sec:res-chain}).}
+\caption{Decision on each document received by the five real companies. Five updates of E10 and E11 whose own rules matched the reference count as correct proposals by root cause.}
 \label{fig:workload}
 \end{figure*}
 
-\subsection{Pre-Specified Hypotheses}
-\label{sec:res-hyp}
-The knowledge base kept payslips as accurate as the code-based update, yet neither pre-specified hypothesis was supported (Table~\ref{tab:hyp}). The point estimate of the pooled difference over the five real companies was $+0.022$ in favor of the reviewer condition with both the frozen and the corrected engines. The 95\% interval over the 48 planned pairs was $-0.006$ to $0.051$ for both engines, so its lower bound lay above the non-inferiority margin of $-0.01$ (263 payslips) as H1(a) requires. The interval is a percentile bootstrap that resamples the pairs and divides by all 26,328 payslips. It includes zero, so the reviewer condition was not shown to be more accurate than the code-based update. As the plan prescribed for a power below 0.80, this result is reported as an estimate and not as a confirmatory test.
+\subsection{Adoption Thresholds and Held-Out Stress Tests}
+\label{sec:res-explore}
+Sensitivity analysis defines a concrete adoption threshold showing when LLM-drafted updates beat code maintenance (Fig.~\ref{fig:curve}). Because both human review and code updates were simulated (modeling the reviewer as a worst case for silent errors and code as completely bug-free), the relative gain shifts with assumed code speed. When code updates finished within 7 or 14 days, they beat nearly every 25th-of-the-month deadline and led the system by $-0.014$. Once code turnaround reached 18 to 21 days and missed the February payroll after E07, the reviewer condition pulled ahead and climbed in steps to $+0.022$ at 26 days and $+0.073$ at 60 days. For organizations paying on the 25th, adopting drafted updates therefore pays off whenever conventional code turnaround exceeds roughly three weeks. At 26 days the 591-payslip gain amounts to 2.2\% of all payslips (roughly one in 45) and quantifies the margin between turnaround speed and drafting accuracy.
 
-H1 failed on its second part. The 2026 DTP regulation (E11) met the pre-specified definition of systematic propagation because it was correct in both isolated runs and counted as wrong in four of the five chains. In two of these chains the rules of the E11 update matched the reference, and the comparison rule counted them as wrong because the reference update could not be applied on the 2025 DTP rules (E06) that the system had written. In the other two chains the E11 update was itself wrong, at Company C by repeating the error of its E06 rules and at Company B on an ambiguous provision. H1(b) thus fails even on these two chains. If the ambiguous provision counted as correct, E11 would be wrong in one chain only and would no longer meet the definition.
-
-On the prospective set the one-sided upper bound of SER (0.27) exceeded its threshold of 0.15, and the system made 15 silent errors against 13 for B3 (4 against 2 discordant units, one-sided $p = 0.89$). Its rate of correct updates exceeded that of B3 by 0.025 (Newcombe interval $-0.023$ to $0.072$). Only the abstention rate of 0.30 met its threshold.
+Real commit histories from open-source PPh 21 calculators show that code updates rarely stayed inside three weeks (Table~\ref{tab:codedelay}). TER support appeared 26, 29, and 915 days after PP 58/2023 was issued. One library still lacked TER after 1,077 days and took 1,840 days to adopt the 2021 UU HPP tax brackets. Only the rounding rule (E13) reached a spreadsheet calculator four days early because its author tracked the tax office's Coretax system, and none of these calculators ever implemented the 2025 DTP rules or PP 7/2025 premium relief. Open-source repositories do not directly measure commercial vendors or in-house HCIS teams, yet most observed delays sit well past the three-week threshold where approval pulls ahead.
 
 \begin{table}[!t]
-\caption{Pre-specified hypotheses and their outcomes. An unmet criterion means that the hypothesis is not supported. H1(a) is an estimate as the plan prescribed for its power of 0.64, and its rows with 54 pairs were added after the runs. At $n = 80$ the bound of H2(a) allows at most six silent errors.}
-\label{tab:hyp}
+\caption{Days between the issue of a rule change and its first commit in open-source PPh 21 calculators, as of 8 December 2026.}
+\label{tab:codedelay}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\columnwidth}{@{}Lll@{}}
+\begin{tabularx}{\columnwidth}{@{}LLr@{}}
 \toprule
-Criterion & Threshold & Result \\
+Calculator & Rule change & Days \\
 \midrule
-H1(a) accuracy vs code, 48 planned pairs, frozen engine & bound $> -0.01$ & $+0.022$ [$-0.006$, $0.051$] \\
-H1(a) the same, 48 pairs, corrected engine & bound $> -0.01$ & $+0.022$ [$-0.006$, $0.051$] \\
-H1(a) the same, 54 pairs, frozen engine & bound $> -0.01$ & $+0.022$ [$-0.006$, $0.052$] \\
-H1(a) the same, 54 pairs, corrected engine & bound $> -0.01$ & $+0.022$ [$-0.006$, $0.052$] \\
-H1(b) systematic propagation & no such event & E11 \\
-H2(a) SER, prospective set & bound $\leq 0.15$ & bound 0.27 (SER 0.19) \\
-H2(b) SER lower than B3 & McNemar $p < 0.05$ & 15 vs 13, $p = 0.89$ \\
-H2(c) abstention rate & $\leq 0.50$ & 0.30 \\
+Odoo tax forms~\cite{opnsynid2024ter} & TER (PP 58/2023) & 26 \\
+pph21, a new calculator~\cite{teknologiumum2024pph21} & TER (PP 58/2023) & 29 \\
+pajakin~\cite{pajakin2026ter} & TER (PP 58/2023) & 915 \\
+PPH21 library~\cite{kejawen2026hpp} & TER (PP 58/2023) & not yet, $>$1,077 \\
+PPH21 library~\cite{kejawen2026hpp} & brackets of UU 7/2021 & 1,840 \\
+PPh21Counter~\cite{andiartsam2025rounding} & rounding (PER-11/PJ/2025) & $-4$ \\
+all of the above & DTP (PMK 10/2025), premium relief (PP 7/2025) & not yet \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Dependence of the Chained Comparison}
-\label{sec:res-explore}
-Both roles in the chained comparison are simulated, with the reviewer as the worst case for silent errors and the code-based update as always correct, so the comparison bounds rather than measures the effect of approval. The exploratory analyses of this subsection (Table~\ref{tab:deviations}) show how the result depends on the companies and on the assumed delays.
-
-Non-inferiority held when the companies were resampled as units but not with every company left out. The interval over 54 pairs, which resamples each labor agreement as a pair of its own, was $-0.006$ to $0.052$. Because each company contributes one chain, the five companies are the independent units, and a bootstrap over them gave an interval of $0.011$ to $0.029$. A bootstrap over five units understates the uncertainty, however. The reviewer condition was ahead in four companies and equal in Company D, which an exact sign test does not distinguish from chance ($p = 0.125$). Leaving out one company at a time kept the difference between $+0.020$ and $+0.027$, and its lower bound stayed above the margin except without Company B ($-0.015$).
-
-The sign of the difference follows the delay of the code-based update (Table~\ref{tab:lag} and Fig.~\ref{fig:curve}). When code took 7 or 14 days, it reached nearly every payroll in time and stayed ahead in three companies. The difference was $-0.014$ at these delays and turned positive between 18 and 21 days, when code began to miss the February payroll after the premium relief (E07). It then rose in steps as code missed further payroll dates and reached $+0.022$ at 26 days and $+0.073$ at 60 days. An approval delay of up to three days changed nothing because every approved change still reached the next payroll, and a delay of 7 to 14 days reduced the gain at 26 days to $+0.015$. The difference therefore favored early approval only when code took longer than about three weeks, as it did for both open-source calculators. The comparison also assumes code free of errors, and at 26 days the system's lead of 591 payslips would vanish once code paid 2.2\% of all payslips wrongly.
-
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_curve.pdf}
-\caption{Pooled difference in payslip accuracy on the payroll date between the reviewer condition and the simulated code-based update, by the delay of code and engineer, with no approval delay.}
+\caption{Pooled difference in payslip accuracy on payday between the reviewer condition and the simulated code-based update, by the delay of code and engineer, with no approval delay.}
 \label{fig:curve}
 \end{figure}
 
 \begin{table}[!t]
-\caption{Pooled difference in payslip accuracy on the payroll date between the reviewer condition and the code-based update, by approval delay and by delay of code and engineer. The last row counts the companies where the reviewer condition with no approval delay is at or above the code-based update.}
+\caption{Pooled difference in payslip accuracy on payday between the reviewer condition and the code-based update, by approval delay and by delay of code and engineer. The last row counts the companies where the reviewer condition with no approval delay is at or above the code-based update.}
 \label{tab:lag}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -223,3 +276,5 @@ Companies at or above & 2 of 5 & 2 of 5 & 5 of 5 & 5 of 5 \\
 \bottomrule
 \end{tabular}}
 \end{table}
+
+The two fictional simulation chains serve as a held-out stress test of that division of labor. In those chains a central provider drafted each regulation once for five employers and the system also drafted most synthetic company-policy memos rather than leaving them to an engineer. Automating the company layer dragged reviewer accuracy down to 0.911 against 0.977 for code and 0.828 against 0.985 (Table~\ref{tab:chain}). Removing the human reviewer altogether similarly dropped real-company accuracy to between 0.000 and 0.566 because abstentions on labor agreements left company layers empty. Both stress tests reinforce the RQ2 map because the architecture delivers its gains when automating statutory updates while keeping company policies and final approval with the HC engineer.

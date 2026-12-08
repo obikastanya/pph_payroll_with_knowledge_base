@@ -50,7 +50,7 @@ def payslip_figure():
     ax.set_xticks(range(len(REAL)), [NAMES[c] for c in REAL])
     ax.set_ylim(0, 1.2)
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_ylabel("Payslips correct on payroll date")
+    ax.set_ylabel("Payslips correct on payday")
     ax.yaxis.grid(True, color=GRID, linewidth=0.6, zorder=0)
     ax.legend(ncol=4, frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.2), fontsize=7.5)
     fig.tight_layout()
